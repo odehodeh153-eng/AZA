@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHMAD ZAKI AHMAD | Part-Time Hours Tracker</title>
+    
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans (SAAA Brand Editorial Aesthetic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Identity Services (GIS) for Google Drive OAuth2 -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Tailwind Custom Configuration matching SAAA Brand Palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#071322',
+                            900: '#0B192C', // Primary SAAA Deep Navy
+                            800: '#102542', // Secondary Navy
+                            700: '#1B3B66',
+                            50:  '#F0F4F8',
+                        },
+                        gold: {
+                            600: '#A3813E',
+                            500: '#C5A059', // Primary SAAA Warm Gold/Bronze
+                            400: '#D4AF37', // Accent Gold
+                            100: '#F9F3E6',
+                            50:  '#FCF9F2',
+                        },
+                        surface: '#F5F7FA',
+                        charcoal: '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    boxShadow: {
+                        'corporate': '0 4px 20px -2px rgba(11, 25, 44, 0.06)',
+                        'card': '0 2px 10px rgba(11, 25, 44, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F5F7FA;
+            color: #1E293B;
+        }
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F7FA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Print Styles for Office Report */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #FFFFFF !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #E2E8F0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-white">
+
+    <!-- Top Corporate Header -->
+    <header class="bg-navy-900 text-white border-b-4 border-gold-500 sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                
+                <!-- Brand Identity (AHMAD ZAKI AHMAD) -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3.5">
+                        <!-- Architectural Monogram Emblem -->
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-inner border border-gold-400/40 shrink-0">
+                            <span class="font-editorial font-extrabold text-navy-950 text-lg tracking-tighter">AZA</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h1 class="font-editorial font-bold text-lg sm:text-xl tracking-wide text-white leading-tight">
+                                    AHMAD ZAKI AHMAD
+                                </h1>
+                                <span id="modeBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-gold-500/20 text-gold-400 border border-gold-500/30 uppercase tracking-wider">
+                                    Employee Workspace
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-0.5">Part-Time Work Hours & Project Timesheet Management</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation & Mode Switcher -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 no-print">
+                    <!-- View Mode Switcher Pill -->
+                    <div class="bg-navy-950/70 p-1 rounded-xl border border-navy-700/60 flex items-center">
+                        <button id="btnEmployeeView" onclick="switchMode('employee')" 
+                            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 bg-gold-500 text-navy-950 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <span>Log Hours</span>
+                        </button>
+                        <button id="btnOfficeView" onclick="switchMode('office')" 
+                            class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-300 hover:text-white">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span>Office View (Read-Only)</span>
+                        </button>
+                    </div>
+
+                    <!-- Share Office Link Button -->
+                    <button onclick="copyOfficeLink()" title="Copy Direct Office Read-Only Link"
+                        class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-700 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                        <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                        <span class="hidden sm:inline">Copy Office View Link</span>
+                    </button>
+
+                    <!-- Cloud Sync Status Pill (Hidden in Office View) -->
+                    <button id="headerCloudBtn" onclick="openCloudModal()"
+                        class="employee-only px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-navy-700 text-xs font-medium flex items-center gap-2 transition-colors">
+                        <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="cloudStatusText" class="text-slate-200">Google Drive Sync</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Office Read-Only Banner (Shown ONLY in Office View) -->
+        <div id="officeBanner" class="hidden bg-white border-l-4 border-gold-500 rounded-2xl p-4 sm:p-5 shadow-corporate flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-navy-50 text-navy-900 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-navy-900">Official Timesheet Summary — AHMAD ZAKI AHMAD</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Read-only management view displaying verified work hours per project, monthly/weekly summaries, and daily logs.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 no-print shrink-0">
+                <button onclick="window.print()" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors flex items-center gap-2 shadow-sm">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Print / Export PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards (Visible in BOTH Views) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Hours Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 print-shadow-none relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-navy-900"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Logged Hours</span>
+                    <span class="w-8 h-8 rounded-lg bg-navy-50 text-navy-900 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiTotalHours" class="text-3xl font-extrabold text-navy-900">0.00</span>
+                    <span class="text-xs font-medium text-slate-500">hrs</span>
+                </div>
+                <p id="kpiTotalEntries" class="text-[11px] text-slate-400 mt-1">Across 0 logged work sessions</p>
+            </div>
+
+            <!-- Current Month Hours Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 print-shadow-none relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-gold-500"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">This Month</span>
+                    <span class="w-8 h-8 rounded-lg bg-gold-50 text-gold-600 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiMonthHours" class="text-3xl font-extrabold text-gold-600">0.00</span>
+                    <span class="text-xs font-medium text-slate-500">hrs</span>
+                </div>
+                <p id="kpiMonthLabel" class="text-[11px] text-slate-400 mt-1">Current billing period</p>
+            </div>
+
+            <!-- This Week Hours Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 print-shadow-none relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-navy-700"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">This Week</span>
+                    <span class="w-8 h-8 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiWeekHours" class="text-3xl font-extrabold text-navy-900">0.00</span>
+                    <span class="text-xs font-medium text-slate-500">hrs</span>
+                </div>
+                <p id="kpiProjectsCount" class="text-[11px] text-slate-400 mt-1">0 active projects tracked</p>
+            </div>
+
+            <!-- Average Daily Hours Card -->
+            <div class="bg-white rounded-2xl p-5 shadow-card border border-slate-100 print-shadow-none relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-600"></div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Daily Average</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <span id="kpiAvgHours" class="text-3xl font-extrabold text-emerald-700">0.00</span>
+                    <span class="text-xs font-medium text-slate-500">hrs / day</span>
+                </div>
+                <p id="kpiWorkDays" class="text-[11px] text-slate-400 mt-1">0 distinct working days</p>
+            </div>
+        </section>
+
+        <!-- Projects Breakdown Section (Visible in BOTH Views - Independent Hours per Project) -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-corporate border border-slate-100 print-shadow-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <span class="w-1.5 h-6 rounded-full bg-gold-500 inline-block"></span>
+                        <span>Hours Breakdown by Project</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Each project maintains an independent timesheet ledger and budget allocation</p>
+                </div>
+                
+                <!-- Add New Project Button (STRICTLY HIDDEN in Office View) -->
+                <button id="btnOpenProjectModal" onclick="openProjectModal()" 
+                    class="employee-only px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all flex items-center gap-2 shadow-sm self-start sm:self-auto">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span>New Project</span>
+                </button>
+            </div>
+
+            <!-- Projects Cards Grid -->
+            <div id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Main Workspace Grid: Log Form (Employee Only) + Hours History Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Log Daily Work Hours Form (STRICTLY HIDDEN IN OFFICE VIEW) -->
+            <section id="employeeLogPanel" class="employee-only lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 shadow-corporate border border-slate-100 sticky top-24">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                    <h2 id="formTitle" class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        <span>Log Daily Work Hours</span>
+                    </h2>
+                    <button id="btnCancelEdit" onclick="resetLogForm()" class="hidden text-xs text-rose-600 hover:underline font-medium">
+                        Cancel Edit
+                    </button>
+                </div>
+
+                <form id="workLogForm" onsubmit="handleSaveLog(event)" class="space-y-4">
+                    <input type="hidden" id="editEntryId" value="">
+
+                    <!-- Select Project -->
+                    <div>
+                        <label class="block text-xs font-semibold text-navy-900 mb-1.5">Project <span class="text-rose-500">*</span></label>
+                        <select id="logProject" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-navy-900 focus:bg-white focus:border-navy-900 focus:ring-2 focus:ring-navy-900/10 outline-none transition-all">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Work Date -->
+                    <div>
+                        <label class="block text-xs font-semibold text-navy-900 mb-1.5">Work Date <span class="text-rose-500">*</span></label>
+                        <input type="date" id="logDate" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-navy-900 focus:bg-white focus:border-navy-900 focus:ring-2 focus:ring-navy-900/10 outline-none transition-all">
+                    </div>
+
+                    <!-- Input Mode Toggle: Time Range vs Direct Hours -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-600">Duration Method:</span>
+                            <div class="flex bg-white rounded-lg p-0.5 border border-slate-200 text-[11px]">
+                                <button type="button" id="toggleTimeRange" onclick="setHoursInputMode('range')" class="px-2.5 py-1 rounded-md bg-navy-900 text-white font-medium transition-colors">Start / End</button>
+                                <button type="button" id="toggleDirectHours" onclick="setHoursInputMode('direct')" class="px-2.5 py-1 rounded-md text-slate-600 font-medium transition-colors">Direct Hours</button>
+                            </div>
+                        </div>
+
+                        <!-- Start & End Time Inputs -->
+                        <div id="timeRangeInputs" class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">Start Time</label>
+                                <input type="time" id="logStartTime" value="09:00" onchange="calculateDurationFromTimes()"
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-navy-900 focus:border-navy-900 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-500 mb-1">End Time</label>
+                                <input type="time" id="logEndTime" value="13:00" onchange="calculateDurationFromTimes()"
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-navy-900 focus:border-navy-900 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Total Hours Input (Auto-calculated or Direct) -->
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-500 mb-1">Net Hours <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="logHours" step="0.25" min="0.25" max="24" value="4.0" required
+                                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-navy-900 focus:border-gold-500 outline-none pr-12">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">hrs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task / Notes -->
+                    <div>
+                        <label class="block text-xs font-semibold text-navy-900 mb-1.5">Task Description / Deliverables</label>
+                        <textarea id="logNotes" rows="3" placeholder="e.g., Reviewed financial statements, prepared audit schedules, client coordination..."
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-navy-900 focus:bg-white focus:border-navy-900 focus:ring-2 focus:ring-navy-900/10 outline-none transition-all resize-none"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btnSubmitLog"
+                        class="w-full py-3 px-4 bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 border-b-2 border-gold-500">
+                        <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span id="btnSubmitText">Save Work Hours</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column (or Full Width in Office View): Work Hours Log Table -->
+            <section id="logHistoryPanel" class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 shadow-corporate border border-slate-100 print-shadow-none">
+                
+                <!-- Table Header & Filters -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <span class="w-1.5 h-6 rounded-full bg-navy-900 inline-block"></span>
+                            <span>Detailed Timesheet Log</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Totals recalculate automatically based on selected project and period filters</p>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="flex flex-wrap items-center gap-2.5 no-print">
+                        <!-- Filter by Project -->
+                        <select id="filterProject" onchange="renderAll()"
+                            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-navy-900 focus:border-navy-900 outline-none">
+                            <option value="all">All Projects</option>
+                        </select>
+
+                        <!-- Filter by Month -->
+                        <input type="month" id="filterMonth" onchange="renderAll()"
+                            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-navy-900 focus:border-navy-900 outline-none">
+
+                        <!-- Reset Filters -->
+                        <button onclick="resetFilters()" title="Reset Filters"
+                            class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-500 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtered Summary Strip -->
+                <div class="bg-navy-50/70 rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between text-xs border border-navy-100">
+                    <span class="text-navy-800 font-medium">Total Hours for Filtered View:</span>
+                    <span class="font-extrabold text-sm text-navy-900"><span id="filteredTotalHours">0.00</span> hrs</span>
+                </div>
+
+                <!-- Responsive Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b-2 border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3 px-3">Date</th>
+                                <th class="py-3 px-3">Project</th>
+                                <th class="py-3 px-3">Schedule</th>
+                                <th class="py-3 px-3">Hours</th>
+                                <th class="py-3 px-3">Task Description</th>
+                                <th class="employee-only py-3 px-3 text-center no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyLogsState" class="hidden py-12 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-navy-900">No Matching Timesheet Entries</h3>
+                    <p class="text-xs text-slate-500 mt-1">Log new work hours or adjust your active filter selections.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-4 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-editorial font-bold text-navy-900">AHMAD ZAKI AHMAD</span>
+                <span>— Part-Time Hours Management System</span>
+            </div>
+            <div id="lastSavedFooter" class="text-[11px] text-slate-400">
+                Auto-saved locally & ready for Google Drive sync
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS (EMPLOYEE ONLY) ==================== -->
+
+    <!-- 1. Add / Manage Project Modal -->
+    <div id="projectModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-bold text-navy-900">Create New Office Project</h3>
+                <button onclick="closeProjectModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddProject(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-navy-900 mb-1.5">Project / Client Name <span class="text-rose-500">*</span></label>
+                    <input type="text" id="newProjectName" required placeholder="e.g., Al-Noor Group Annual Audit 2026"
+                        class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-900 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-navy-900 mb-1.5">Project Code (Optional)</label>
+                        <input type="text" id="newProjectCode" placeholder="e.g., AZA-104"
+                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-900 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-navy-900 mb-1.5">Target Budget (Hrs)</label>
+                        <input type="number" id="newProjectBudget" min="0" step="1" placeholder="e.g., 40"
+                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-navy-900 focus:border-navy-900 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-navy-900 mb-1.5">Project Badge Color</label>
+                    <div class="flex items-center gap-2.5" id="colorPickerGroup">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="projectColor" value="#0B192C" checked class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-[#0B192C] block ring-2 ring-offset-2 ring-transparent peer-checked:ring-gold-500"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="projectColor" value="#C5A059" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-[#C5A059] block ring-2 ring-offset-2 ring-transparent peer-checked:ring-navy-900"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="projectColor" value="#0D9488" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-[#0D9488] block ring-2 ring-offset-2 ring-transparent peer-checked:ring-navy-900"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="projectColor" value="#2563EB" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-[#2563EB] block ring-2 ring-offset-2 ring-transparent peer-checked:ring-navy-900"></span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="projectColor" value="#7C3AED" class="sr-only peer">
+                            <span class="w-8 h-8 rounded-full bg-[#7C3AED] block ring-2 ring-offset-2 ring-transparent peer-checked:ring-navy-900"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-800 text-white">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Google Drive Cloud Sync & Backup Modal -->
+    <div id="cloudModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-navy-50 text-navy-900 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-navy-900">Google Drive Cloud Sync & Backup</h3>
+                        <p class="text-[11px] text-slate-500">Persist your projects and timesheet logs securely in Google Drive</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Google Drive Direct Integration Section -->
+                <div class="bg-navy-50/60 border border-navy-100 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="currentColor"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5M9.73 15L6.3 21h13.12l3.43-6m-.57-1L15.42 2H8.57l6.86 12h6.85z"/></svg>
+                            Google Drive API Direct Sync
+                        </span>
+                        <span id="gdriveConnectionBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">Not Connected</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Google OAuth 2.0 Client ID</label>
+                            <input type="text" id="googleClientIdInput" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-navy-900 focus:border-navy-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Target Folder ID (Optional — defaults to Root Drive)</label>
+                            <input type="text" id="googleFolderIdInput" placeholder="e.g., 1A2B3C4D5E6F7G8H9I0J"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-navy-900 focus:border-navy-900 outline-none">
+                        </div>
+                        <p class="text-[10px] text-slate-500">
+                            Syncs automatically to <code class="bg-white px-1.5 py-0.5 rounded border font-mono">ahmad_zaki_ahmad_timesheet.json</code> in your Google Drive.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button type="button" onclick="connectGoogleDrive()" 
+                            class="px-3.5 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+                            <span>Sign In & Sync Now</span>
+                        </button>
+                        <button type="button" id="btnPullFromDrive" onclick="pullFromGoogleDrive()" disabled
+                            class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-navy-900 text-xs font-semibold rounded-lg transition-colors">
+                            Restore from Drive
+                        </button>
+                    </div>
+
+                    <!-- Quick Setup Guide Accordion -->
+                    <details class="text-[11px] text-slate-600 bg-white rounded-lg p-2.5 border border-slate-200/70">
+                        <summary class="font-semibold text-navy-900 cursor-pointer">How to get a free Google Client ID?</summary>
+                        <ol class="list-decimal list-inside space-y-1 mt-2 text-slate-600 leading-relaxed">
+                            <li>Open <span class="font-semibold">console.cloud.google.com</span> and create a project.</li>
+                            <li>Enable the <span class="font-semibold">Google Drive API</span> in APIs & Services.</li>
+                            <li>Under <span class="font-semibold">Credentials</span>, create an <span class="font-semibold">OAuth Client ID (Web Application)</span> and add your current URL origin to <span class="font-semibold">Authorized JavaScript origins</span>.</li>
+                        </ol>
+                    </details>
+                </div>
+
+                <!-- One-Click File Export / Import (JSON & CSV for Google Drive) -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-3">
+                    <h4 class="text-xs font-bold text-navy-900">Instant Backup & Export Files</h4>
+                    <p class="text-[11px] text-slate-500">Download a portable JSON backup or Excel-compatible CSV report to store in Google Drive or restore anytime.</p>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="exportBackupJSON()"
+                            class="px-3.5 py-2 bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>Download JSON Backup</span>
+                        </button>
+                        <button type="button" onclick="exportTimesheetCSV()"
+                            class="px-3.5 py-2 bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span>Export CSV Report</span>
+                        </button>
+                        <label class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>Restore JSON</span>
+                            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Reset Data Option -->
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Workspace Data Management</span>
+                    <button type="button" onclick="clearAllDataPrompt()" class="text-xs text-rose-600 hover:text-rose-700 font-semibold">
+                        Clear All Records & Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Custom Confirmation Modal (No native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <div>
+                <h3 id="confirmTitle" class="text-base font-bold text-navy-900">Confirm Action</h3>
+                <p id="confirmMessage" class="text-xs text-slate-500 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    Cancel
+                </button>
+                <button id="confirmExecuteBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // Storage Keys & Constants
+        const STORAGE_KEY = 'aza_parttime_tracker_v1';
+        const DRIVE_CONFIG_KEY = 'aza_gdrive_config_v1';
+        const DRIVE_FILE_NAME = 'ahmad_zaki_ahmad_timesheet.json';
+        const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+        // Application State
+        let appState = {
+            projects: [],
+            logs: [],
+            lastUpdated: null
+        };
+
+        let currentMode = 'employee'; // 'employee' | 'office'
+        let hoursInputMode = 'range'; // 'range' | 'direct'
+        let pendingConfirmCallback = null;
+
+        // Google Drive Runtime State
+        let googleAccessToken = null;
+        let tokenClient = null;
+        let driveFileId = null;
+
+        // Initialize Default Projects & Sample Data if First Visit
+        function initDefaultData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                    if (!Array.isArray(appState.projects)) appState.projects = [];
+                    if (!Array.isArray(appState.logs)) appState.logs = [];
+                    return;
+                } catch (e) {
+                    console.error('Failed to parse saved state:', e);
+                }
+            }
+
+            // Seed clean, realistic English starter projects & entries for AHMAD ZAKI AHMAD
+            const today = new Date();
+            const formatISO = (d) => d.toISOString().split('T')[0];
+            const d1 = new Date(today); d1.setDate(today.getDate() - 3);
+            const d2 = new Date(today); d2.setDate(today.getDate() - 1);
+
+            appState = {
+                projects: [
+                    { id: 'prj_1', name: 'Corporate Advisory & Financial Audit', code: 'AZA-01', budget: 60, color: '#0B192C' },
+                    { id: 'prj_2', name: 'Tax Compliance & Reporting Q4', code: 'AZA-02', budget: 40, color: '#C5A059' },
+                    { id: 'prj_3', name: 'Internal Operations & Systems', code: 'AZA-03', budget: 30, color: '#0D9488' }
+                ],
+                logs: [
+                    {
+                        id: 'log_1',
+                        projectId: 'prj_1',
+                        date: formatISO(d1),
+                        startTime: '09:00',
+                        endTime: '13:30',
+                        hours: 4.5,
+                        notes: 'Prepared trial balance reconciliation and reviewed Q4 ledger entries.'
+                    },
+                    {
+                        id: 'log_2',
+                        projectId: 'prj_2',
+                        date: formatISO(d2),
+                        startTime: '14:00',
+                        endTime: '17:30',
+                        hours: 3.5,
+                        notes: 'Compiled VAT filing documentation and cross-checked vendor invoices.'
+                    },
+                    {
+                        id: 'log_3',
+                        projectId: 'prj_1',
+                        date: formatISO(today),
+                        startTime: '10:00',
+                        endTime: '14:00',
+                        hours: 4.0,
+                        notes: 'Drafted executive summary report for AHMAD ZAKI AHMAD partners.'
+                    }
+                ],
+                lastUpdated: new Date().toISOString()
+            };
+            persistState(false);
+        }
+
+        // Persist State Locally + Trigger Auto-Sync if Connected to Google Drive
+        function persistState(triggerCloud = true) {
+            appState.lastUpdated = new Date().toISOString();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateFooterTimestamp();
+
+            if (triggerCloud && googleAccessToken) {
+                syncToGoogleDrive(true);
+            }
+        }
+
+        function updateFooterTimestamp() {
+            const el = document.getElementById('lastSavedFooter');
+            if (!el || !appState.lastUpdated) return;
+            const dt = new Date(appState.lastUpdated);
+            const formatted = dt.toLocaleString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            el.textContent = `Last saved: ${formatted} ${googleAccessToken ? '• Synced with Google Drive' : '• Local Storage Active'}`;
+        }
+
+        // ==================== VIEW MODE MANAGEMENT (EMPLOYEE vs OFFICE READ-ONLY) ====================
+
+        function checkInitialUrlMode() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('view') === 'office') {
+                switchMode('office', false);
+            } else {
+                switchMode('employee', false);
+            }
+        }
+
+        function switchMode(mode, updateUrl = true) {
+            currentMode = mode;
+            const isOffice = mode === 'office';
+
+            // Update URL parameter cleanly without page reload
+            if (updateUrl) {
+                const url = new URL(window.location);
+                if (isOffice) {
+                    url.searchParams.set('view', 'office');
+                } else {
+                    url.searchParams.delete('view');
+                }
+                window.history.replaceState({}, '', url);
+            }
+
+            // Toggle Header Switcher Buttons
+            const btnEmp = document.getElementById('btnEmployeeView');
+            const btnOff = document.getElementById('btnOfficeView');
+            const badge = document.getElementById('modeBadge');
+            const officeBanner = document.getElementById('officeBanner');
+            const logHistoryPanel = document.getElementById('logHistoryPanel');
+
+            if (isOffice) {
+                btnOff.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 bg-gold-500 text-navy-950 shadow-sm';
+                btnEmp.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-300 hover:text-white';
+                badge.textContent = 'Office Read-Only View';
+                officeBanner.classList.remove('hidden');
+                logHistoryPanel.classList.remove('lg:col-span-8');
+                logHistoryPanel.classList.add('lg:col-span-12');
+            } else {
+                btnEmp.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 bg-gold-500 text-navy-950 shadow-sm';
+                btnOff.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5 text-slate-300 hover:text-white';
+                badge.textContent = 'Employee Workspace';
+                officeBanner.classList.add('hidden');
+                logHistoryPanel.classList.remove('lg:col-span-12');
+                logHistoryPanel.classList.add('lg:col-span-8');
+            }
+
+            // Strictly Hide/Show All Employee-Only Controls
+            document.querySelectorAll('.employee-only').forEach(el => {
+                if (isOffice) {
+                    el.classList.add('hidden');
+                } else {
+                    el.classList.remove('hidden');
+                }
+            });
+
+            renderAll();
+        }
+
+        // Copy Direct Office Read-Only URL to Clipboard
+        function copyOfficeLink() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('view', 'office');
+            const shareUrl = url.toString();
+
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('Office View link copied! Ready to share with AHMAD ZAKI AHMAD management.', 'success');
+        }
+
+        // ==================== TIME CALCULATION & FORM CONTROLS ====================
+
+        function setHoursInputMode(mode) {
+            hoursInputMode = mode;
+            const rangeDiv = document.getElementById('timeRangeInputs');
+            const btnRange = document.getElementById('toggleTimeRange');
+            const btnDirect = document.getElementById('toggleDirectHours');
+
+            if (mode === 'range') {
+                rangeDiv.classList.remove('hidden');
+                btnRange.className = 'px-2.5 py-1 rounded-md bg-navy-900 text-white font-medium transition-colors';
+                btnDirect.className = 'px-2.5 py-1 rounded-md text-slate-600 font-medium transition-colors';
+                calculateDurationFromTimes();
+            } else {
+                rangeDiv.classList.add('hidden');
+                btnDirect.className = 'px-2.5 py-1 rounded-md bg-navy-900 text-white font-medium transition-colors';
+                btnRange.className = 'px-2.5 py-1 rounded-md text-slate-600 font-medium transition-colors';
+            }
+        }
+
+        function calculateDurationFromTimes() {
+            const start = document.getElementById('logStartTime').value;
+            const end = document.getElementById('logEndTime').value;
+            if (!start || !end) return;
+
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            let startMins = sh * 60 + sm;
+            let endMins = eh * 60 + em;
+
+            if (endMins < startMins) {
+                endMins += 24 * 60; // Handle overnight shift
+            }
+
+            const diffHours = Math.round(((endMins - startMins) / 60) * 100) / 100;
+            if (diffHours > 0) {
+                document.getElementById('logHours').value = diffHours;
+            }
+        }
+
+        function handleSaveLog(e) {
+            e.preventDefault();
+            if (currentMode === 'office') return;
+
+            const editId = document.getElementById('editEntryId').value;
+            const projectId = document.getElementById('logProject').value;
+            const date = document.getElementById('logDate').value;
+            const hours = parseFloat(document.getElementById('logHours').value);
+            const notes = document.getElementById('logNotes').value.trim();
+            const startTime = hoursInputMode === 'range' ? document.getElementById('logStartTime').value : '';
+            const endTime = hoursInputMode === 'range' ? document.getElementById('logEndTime').value : '';
+
+            if (!projectId || !date || isNaN(hours) || hours <= 0) {
+                showToast('Please select a project, date, and valid work hours.', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.logs.findIndex(l => l.id === editId);
+                if (idx !== -1) {
+                    appState.logs[idx] = {
+                        ...appState.logs[idx],
+                        projectId, date, startTime, endTime, hours, notes
+                    };
+                    showToast('Work hours entry updated successfully.', 'success');
+                }
+            } else {
+                const newEntry = {
+                    id: 'log_' + Date.now(),
+                    projectId,
+                    date,
+                    startTime,
+                    endTime,
+                    hours,
+                    notes
+                };
+                appState.logs.unshift(newEntry);
+                showToast(`Logged ${hours.toFixed(2)} hrs successfully.`, 'success');
+            }
+
+            resetLogForm();
+            persistState(true);
+            renderAll();
+        }
+
+        function editLogEntry(id) {
+            if (currentMode === 'office') return;
+            const entry = appState.logs.find(l => l.id === id);
+            if (!entry) return;
+
+            document.getElementById('editEntryId').value = entry.id;
+            document.getElementById('logProject').value = entry.projectId;
+            document.getElementById('logDate').value = entry.date;
+            document.getElementById('logHours').value = entry.hours;
+            document.getElementById('logNotes').value = entry.notes || '';
+
+            if (entry.startTime && entry.endTime) {
+                setHoursInputMode('range');
+                document.getElementById('logStartTime').value = entry.startTime;
+                document.getElementById('logEndTime').value = entry.endTime;
+            } else {
+                setHoursInputMode('direct');
+            }
+
+            document.getElementById('formTitle').innerHTML = `
+                <svg class="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span>Edit Logged Entry</span>
+            `;
+            document.getElementById('btnSubmitText').textContent = 'Update Entry';
+            document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+            document.getElementById('employeeLogPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetLogForm() {
+            document.getElementById('editEntryId').value = '';
+            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('logNotes').value = '';
+            setHoursInputMode('range');
+            document.getElementById('logStartTime').value = '09:00';
+            document.getElementById('logEndTime').value = '13:00';
+            document.getElementById('logHours').value = '4.0';
+
+            document.getElementById('formTitle').innerHTML = `
+                <svg class="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                <span>Log Daily Work Hours</span>
+            `;
+            document.getElementById('btnSubmitText').textContent = 'Save Work Hours';
+            document.getElementById('btnCancelEdit').classList.add('hidden');
+        }
+
+        function deleteLogEntry(id) {
+            if (currentMode === 'office') return;
+            openConfirmModal(
+                'Delete Timesheet Entry',
+                'Are you sure you want to permanently remove this logged hours entry?',
+                () => {
+                    appState.logs = appState.logs.filter(l => l.id !== id);
+                    persistState(true);
+                    renderAll();
+                    showToast('Entry deleted.', 'info');
+                }
+            );
+        }
+
+        // ==================== PROJECT MANAGEMENT ====================
+
+        function openProjectModal() {
+            if (currentMode === 'office') return;
+            document.getElementById('newProjectName').value = '';
+            document.getElementById('newProjectCode').value = '';
+            document.getElementById('newProjectBudget').value = '';
+            document.getElementById('projectModal').classList.remove('hidden');
+            document.getElementById('projectModal').classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            document.getElementById('projectModal').classList.add('hidden');
+            document.getElementById('projectModal').classList.remove('flex');
+        }
+
+        function handleAddProject(e) {
+            e.preventDefault();
+            if (currentMode === 'office') return;
+
+            const name = document.getElementById('newProjectName').value.trim();
+            const code = document.getElementById('newProjectCode').value.trim().toUpperCase();
+            const budget = parseFloat(document.getElementById('newProjectBudget').value) || 0;
+            const color = document.querySelector('input[name="projectColor"]:checked')?.value || '#0B192C';
+
+            if (!name) return;
+
+            const newPrj = {
+                id: 'prj_' + Date.now(),
+                name,
+                code: code || `AZA-${appState.projects.length + 1}`,
+                budget,
+                color
+            };
+
+            appState.projects.push(newPrj);
+            persistState(true);
+            closeProjectModal();
+            renderAll();
+            document.getElementById('logProject').value = newPrj.id;
+            showToast(`Project "${name}" created.`, 'success');
+        }
+
+        function deleteProject(projectId) {
+            if (currentMode === 'office') return;
+            const prj = appState.projects.find(p => p.id === projectId);
+            if (!prj) return;
+
+            const linkedLogs = appState.logs.filter(l => l.projectId === projectId).length;
+            const warningText = linkedLogs > 0
+                ? `This project has ${linkedLogs} logged entries. Deleting it will also remove those entries. Continue?`
+                : `Are you sure you want to delete project "${prj.name}"?`;
+
+            openConfirmModal('Delete Project', warningText, () => {
+                appState.projects = appState.projects.filter(p => p.id !== projectId);
+                appState.logs = appState.logs.filter(l => l.projectId !== projectId);
+                persistState(true);
+                renderAll();
+                showToast(`Project "${prj.name}" removed.`, 'info');
+            });
+        }
+
+        // ==================== RENDERING UI & CALCULATIONS ====================
+
+        function formatDisplayDate(isoDate) {
+            if (!isoDate) return '-';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function getStartOfCurrentWeek() {
+            const now = new Date();
+            const day = now.getDay(); // 0 = Sun
+            const diff = now.getDate() - day;
+            const start = new Date(now.getFullYear(), now.getMonth(), diff);
+            start.setHours(0, 0, 0, 0);
+            return start;
+        }
+
+        function renderAll() {
+            renderKPIs();
+            renderProjectDropdowns();
+            renderProjectsGrid();
+            renderLogsTable();
+        }
+
+        function renderKPIs() {
+            const totalHours = appState.logs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+            const now = new Date();
+            const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const weekStart = getStartOfCurrentWeek();
+
+            const monthHours = appState.logs
+                .filter(l => l.date && l.date.startsWith(currentYearMonth))
+                .reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+
+            const weekHours = appState.logs
+                .filter(l => {
+                    if (!l.date) return false;
+                    const [y, m, d] = l.date.split('-').map(Number);
+                    return new Date(y, m - 1, d) >= weekStart;
+                })
+                .reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+
+            const distinctDays = new Set(appState.logs.map(l => l.date)).size;
+            const avgDaily = distinctDays > 0 ? (totalHours / distinctDays) : 0;
+
+            document.getElementById('kpiTotalHours').textContent = totalHours.toFixed(2);
+            document.getElementById('kpiTotalEntries').textContent = `Across ${appState.logs.length} logged work sessions`;
+
+            document.getElementById('kpiMonthHours').textContent = monthHours.toFixed(2);
+            document.getElementById('kpiMonthLabel').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            document.getElementById('kpiWeekHours').textContent = weekHours.toFixed(2);
+            document.getElementById('kpiProjectsCount').textContent = `${appState.projects.length} active projects tracked`;
+
+            document.getElementById('kpiAvgHours').textContent = avgDaily.toFixed(2);
+            document.getElementById('kpiWorkDays').textContent = `${distinctDays} distinct working days`;
+        }
+
+        function renderProjectDropdowns() {
+            const logSelect = document.getElementById('logProject');
+            const filterSelect = document.getElementById('filterProject');
+            const prevLogVal = logSelect.value;
+            const prevFilterVal = filterSelect.value;
+
+            logSelect.innerHTML = appState.projects.length
+                ? appState.projects.map(p => `<option value="${p.id}">${p.code ? `[${p.code}] ` : ''}${escapeHtml(p.name)}</option>`).join('')
+                : '<option value="">No projects available — create one first</option>';
+
+            filterSelect.innerHTML = `<option value="all">All Projects (${appState.projects.length})</option>` +
+                appState.projects.map(p => `<option value="${p.id}">${p.code ? `[${p.code}] ` : ''}${escapeHtml(p.name)}</option>`).join('');
+
+            if (prevLogVal && appState.projects.some(p => p.id === prevLogVal)) {
+                logSelect.value = prevLogVal;
+            }
+            if (prevFilterVal && (prevFilterVal === 'all' || appState.projects.some(p => p.id === prevFilterVal))) {
+                filterSelect.value = prevFilterVal;
+            }
+        }
+
+        function renderProjectsGrid() {
+            const grid = document.getElementById('projectsGrid');
+            const totalAllHours = appState.logs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+
+            if (appState.projects.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                        <p class="text-sm font-semibold text-navy-900">No projects configured yet.</p>
+                        <p class="text-xs text-slate-500 mt-1">Click "+ New Project" to add your first project for AHMAD ZAKI AHMAD.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = appState.projects.map(prj => {
+                const prjLogs = appState.logs.filter(l => l.projectId === prj.id);
+                const prjHours = prjLogs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+                const sharePct = totalAllHours > 0 ? Math.round((prjHours / totalAllHours) * 100) : 0;
+                const hasBudget = prj.budget && prj.budget > 0;
+                const budgetPct = hasBudget ? Math.min(100, Math.round((prjHours / prj.budget) * 100)) : sharePct;
+
+                return `
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-white p-4 transition-all shadow-xs hover:shadow-card flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${prj.color}"></span>
+                                    <span class="text-[11px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+                                        ${escapeHtml(prj.code || 'PRJ')}
+                                    </span>
+                                </div>
+                                ${currentMode === 'employee' ? `
+                                    <button onclick="deleteProject('${prj.id}')" title="Delete Project"
+                                        class="employee-only text-slate-400 hover:text-rose-600 transition-colors p-1 rounded-lg hover:bg-rose-50">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <h3 class="font-bold text-sm text-navy-900 mt-2.5 line-clamp-1" title="${escapeHtml(prj.name)}">${escapeHtml(prj.name)}</h3>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-200/60">
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <span class="text-2xl font-extrabold text-navy-900">${prjHours.toFixed(2)}</span>
+                                    <span class="text-xs text-slate-500 font-medium">hrs</span>
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-500">
+                                    ${hasBudget ? `${prjHours.toFixed(1)} / ${prj.budget}h budget` : `${sharePct}% of total`}
+                                </span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+                                <div class="h-full rounded-full transition-all duration-300" style="width: ${budgetPct}%; background-color: ${prj.color}"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-1.5">
+                                <span>${prjLogs.length} session${prjLogs.length === 1 ? '' : 's'}</span>
+                                <button onclick="quickFilterProject('${prj.id}')" class="text-navy-800 hover:text-gold-600 font-semibold no-print">
+                                    Filter Logs &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function quickFilterProject(projectId) {
+            document.getElementById('filterProject').value = projectId;
+            renderAll();
+            document.getElementById('logHistoryPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetFilters() {
+            document.getElementById('filterProject').value = 'all';
+            document.getElementById('filterMonth').value = '';
+            renderAll();
+        }
+
+        function renderLogsTable() {
+            const filterProject = document.getElementById('filterProject').value;
+            const filterMonth = document.getElementById('filterMonth').value;
+
+            let filtered = [...appState.logs];
+
+            if (filterProject && filterProject !== 'all') {
+                filtered = filtered.filter(l => l.projectId === filterProject);
+            }
+            if (filterMonth) {
+                filtered = filtered.filter(l => l.date && l.date.startsWith(filterMonth));
+            }
+
+            // Sort newest date first
+            filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const filteredSum = filtered.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+            document.getElementById('filteredTotalHours').textContent = filteredSum.toFixed(2);
+
+            const tbody = document.getElementById('logsTableBody');
+            const emptyState = document.getElementById('emptyLogsState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const projectMap = Object.fromEntries(appState.projects.map(p => [p.id, p]));
+
+            tbody.innerHTML = filtered.map(log => {
+                const prj = projectMap[log.projectId] || { name: 'Unassigned Project', code: 'N/A', color: '#64748B' };
+                const scheduleText = (log.startTime && log.endTime)
+                    ? `${log.startTime} – ${log.endTime}`
+                    : 'Direct Entry';
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition-colors group">
+                        <td class="py-3.5 px-3 whitespace-nowrap font-medium text-navy-900 text-xs sm:text-sm">
+                            ${formatDisplayDate(log.date)}
+                        </td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-navy-900">
+                                <span class="w-2 h-2 rounded-full" style="background-color: ${prj.color}"></span>
+                                <span>${escapeHtml(prj.name)}</span>
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 whitespace-nowrap text-xs text-slate-500">
+                            ${scheduleText}
+                        </td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-gold-50 text-gold-600 border border-gold-500/20 font-bold text-xs">
+                                ${Number(log.hours).toFixed(2)} hrs
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-slate-600 max-w-xs">
+                            ${log.notes ? escapeHtml(log.notes) : '<span class="text-slate-400 italic">No notes provided</span>'}
+                        </td>
+                        ${currentMode === 'employee' ? `
+                            <td class="employee-only py-3.5 px-3 whitespace-nowrap text-center no-print">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="editLogEntry('${log.id}')" title="Edit Entry"
+                                        class="p-1.5 rounded-lg text-slate-500 hover:text-navy-900 hover:bg-slate-100 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                    </button>
+                                    <button onclick="deleteLogEntry('${log.id}')" title="Delete Entry"
+                                        class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        ` : ''}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== GOOGLE DRIVE CLOUD BACKUP & SYNC ====================
+
+        function loadSavedDriveConfig() {
+            try {
+                const cfg = JSON.parse(localStorage.getItem(DRIVE_CONFIG_KEY) || '{}');
+                if (cfg.clientId) document.getElementById('googleClientIdInput').value = cfg.clientId;
+                if (cfg.folderId) document.getElementById('googleFolderIdInput').value = cfg.folderId;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveDriveConfig() {
+            const clientId = document.getElementById('googleClientIdInput').value.trim();
+            const folderId = document.getElementById('googleFolderIdInput').value.trim();
+            localStorage.setItem(DRIVE_CONFIG_KEY, JSON.stringify({ clientId, folderId }));
+            return { clientId, folderId };
+        }
+
+        function openCloudModal() {
+            if (currentMode === 'office') return;
+            loadSavedDriveConfig();
+            document.getElementById('cloudModal').classList.remove('hidden');
+            document.getElementById('cloudModal').classList.add('flex');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloudModal').classList.add('hidden');
+            document.getElementById('cloudModal').classList.remove('flex');
+        }
+
+        function connectGoogleDrive() {
+            const { clientId } = saveDriveConfig();
+            if (!clientId) {
+                showToast('Please enter your Google OAuth 2.0 Client ID first.', 'error');
+                return;
+            }
+
+            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+                showToast('Google Identity Services script is still loading. Try again in a moment.', 'error');
+                return;
+            }
+
+            try {
+                tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: DRIVE_SCOPE,
+                    callback: async (response) => {
+                        if (response.error) {
+                            showToast(`Google Auth Error: ${response.error}`, 'error');
+                            return;
+                        }
+                        googleAccessToken = response.access_token;
+                        updateDriveConnectionUI(true);
+                        showToast('Connected to Google Drive! Syncing timesheet...', 'success');
+                        await syncToGoogleDrive(false);
+                    }
+                });
+                tokenClient.requestAccessToken({ prompt: 'consent' });
+            } catch (err) {
+                showToast('Failed to initialize Google OAuth client. Check Client ID format.', 'error');
+                console.error(err);
+            }
+        }
+
+        function updateDriveConnectionUI(connected) {
+            const badge = document.getElementById('gdriveConnectionBadge');
+            const headerText = document.getElementById('cloudStatusText');
+            const headerDot = document.getElementById('cloudStatusDot');
+            const pullBtn = document.getElementById('btnPullFromDrive');
+
+            if (connected) {
+                badge.textContent = 'Connected & Synced';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                headerText.textContent = 'Drive Synced';
+                headerDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                pullBtn.disabled = false;
+            } else {
+                badge.textContent = 'Not Connected';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                headerText.textContent = 'Google Drive Sync';
+                headerDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                pullBtn.disabled = true;
+            }
+            updateFooterTimestamp();
+        }
+
+        async function findDriveBackupFile(folderId) {
+            let query = `name='${DRIVE_FILE_NAME}' and trashed=false`;
+            if (folderId) {
+                query += ` and '${folderId}' in parents`;
+            }
+            const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name,modifiedTime)`;
+            const res = await fetch(url, {
+                headers: { Authorization: `Bearer ${googleAccessToken}` }
+            });
+            if (!res.ok) throw new Error('Failed to search Google Drive');
+            const data = await res.json();
+            return data.files && data.files.length > 0 ? data.files[0].id : null;
+        }
+
+        async function syncToGoogleDrive(silent = false) {
+            if (!googleAccessToken) return;
+            const { folderId } = saveDriveConfig();
+
+            try {
+                if (!driveFileId) {
+                    driveFileId = await findDriveBackupFile(folderId);
+                }
+
+                const metadata = {
+                    name: DRIVE_FILE_NAME,
+                    mimeType: 'application/json'
+                };
+                if (!driveFileId && folderId) {
+                    metadata.parents = [folderId];
+                }
+
+                const boundary = 'aza_drive_sync_boundary';
+                const multipartBody =
+                    `--${boundary}\r\n` +
+                    `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                    `${JSON.stringify(metadata)}\r\n` +
+                    `--${boundary}\r\n` +
+                    `Content-Type: application/json\r\n\r\n` +
+                    `${JSON.stringify(appState, null, 2)}\r\n` +
+                    `--${boundary}--`;
+
+                const uploadUrl = driveFileId
+                    ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+                    : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+                const res = await fetch(uploadUrl, {
+                    method: driveFileId ? 'PATCH' : 'POST',
+                    headers: {
+                        Authorization: `Bearer ${googleAccessToken}`,
+                        'Content-Type': `multipart/related; boundary=${boundary}`
+                    },
+                    body: multipartBody
+                });
+
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        googleAccessToken = null;
+                        updateDriveConnectionUI(false);
+                    }
+                    throw new Error('Drive upload failed');
+                }
+
+                const result = await res.json();
+                driveFileId = result.id;
+                updateFooterTimestamp();
+                if (!silent) {
+                    showToast('Backup successfully saved to Google Drive.', 'success');
+                }
+            } catch (err) {
+                console.error('Google Drive Sync Error:', err);
+                if (!silent) {
+                    showToast('Could not sync to Google Drive. Check connection or permissions.', 'error');
+                }
+            }
+        }
+
+        async function pullFromGoogleDrive() {
+            if (!googleAccessToken) {
+                showToast('Please sign in to Google Drive first.', 'error');
+                return;
+            }
+            const { folderId } = saveDriveConfig();
+
+            try {
+                const fileId = await findDriveBackupFile(folderId);
+                if (!fileId) {
+                    showToast('No backup file found in Google Drive yet.', 'info');
+                    return;
+                }
+
+                const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+                    headers: { Authorization: `Bearer ${googleAccessToken}` }
+                });
+                if (!res.ok) throw new Error('Failed to download backup');
+
+                const cloudData = await res.json();
+                if (cloudData && Array.isArray(cloudData.projects) && Array.isArray(cloudData.logs)) {
+                    driveFileId = fileId;
+                    appState = cloudData;
+                    persistState(false);
+                    renderAll();
+                    closeCloudModal();
+                    showToast('Timesheet data restored from Google Drive!', 'success');
+                } else {
+                    showToast('Backup file format is invalid.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error restoring backup from Google Drive.', 'error');
+            }
+        }
+
+        // ==================== PORTABLE JSON & CSV EXPORT / IMPORT ====================
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `AHMAD_ZAKI_AHMAD_Timesheet_${dateStamp}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup downloaded. You can store it in Google Drive.', 'success');
+        }
+
+        function exportTimesheetCSV() {
+            const projectMap = Object.fromEntries(appState.projects.map(p => [p.id, p]));
+            const headers = ['Date', 'Project Code', 'Project Name', 'Start Time', 'End Time', 'Hours', 'Task Description'];
+            const rows = appState.logs.map(l => {
+                const prj = projectMap[l.projectId] || { code: '', name: 'Unassigned' };
+                return [
+                    l.date,
+                    `"${(prj.code || '').replace(/"/g, '""')}"`,
+                    `"${(prj.name || '').replace(/"/g, '""')}"`,
+                    l.startTime || '',
+                    l.endTime || '',
+                    Number(l.hours).toFixed(2),
+                    `"${(l.notes || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `AHMAD_ZAKI_AHMAD_Report_${dateStamp}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV timesheet report exported.', 'success');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.projects) && Array.isArray(imported.logs)) {
+                        appState = imported;
+                        persistState(true);
+                        renderAll();
+                        closeCloudModal();
+                        showToast('Backup file imported and restored successfully!', 'success');
+                    } else {
+                        showToast('Invalid JSON backup file structure.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to parse JSON file.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllDataPrompt() {
+            openConfirmModal(
+                'Clear All Workspace Data',
+                'This will remove all projects and logged work hours from this browser. Make sure you have exported a backup first.',
+                () => {
+                    appState = { projects: [], logs: [], lastUpdated: new Date().toISOString() };
+                    persistState(true);
+                    renderAll();
+                    closeCloudModal();
+                    showToast('Workspace cleared.', 'info');
+                }
+            );
+        }
+
+        // ==================== CUSTOM MODALS & TOAST NOTIFICATIONS ====================
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+        }
+
+        document.getElementById('confirmExecuteBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const borderColors = {
+                success: 'border-emerald-500',
+                error: 'border-rose-500',
+                info: 'border-gold-500'
+            };
+
+            toast.className = `pointer-events-auto bg-navy-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border-l-4 ${borderColors[type] || borderColors.info} flex items-center gap-2.5 transition-all duration-300 max-w-sm`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==================== BOOTSTRAP APPLICATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initDefaultData();
+            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+            updateFooterTimestamp();
+            checkInitialUrlMode();
+        });
+    </script>
+</body>
+</html>
